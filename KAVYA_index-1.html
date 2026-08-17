@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAVYA — Online Marketplace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f6faf7;color:#173326}
+header{background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px #0001}
+.nav{max-width:1100px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:14px}
+.logo{font-size:28px;font-weight:800;color:#39a85b}.tag{font-size:12px;color:#789084}
+.search{flex:1;display:flex;background:#f1f5f2;border-radius:25px;padding:5px}.search input{border:0;background:none;outline:0;width:100%;padding:9px 12px;font-size:15px}.search button{border:0;border-radius:20px;background:#39a85b;color:#fff;padding:9px 17px}
+.cart{border:0;background:#eaf7ee;border-radius:20px;padding:10px 14px;color:#21783d;font-weight:700}
+.hero{max-width:1100px;margin:22px auto;padding:35px 22px;background:linear-gradient(135deg,#dff6e5,#effaf2);border-radius:22px}
+.hero h1{font-size:36px;margin:0 0 10px}.hero p{color:#587264;max-width:600px;line-height:1.6}.hero button{background:#39a85b;color:#fff;border:0;padding:12px 20px;border-radius:9px;font-weight:700}
+.wrap{max-width:1100px;margin:auto;padding:0 18px 35px}
+h2{margin:26px 0 14px}.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cat{border:0;background:#fff;padding:18px 8px;border-radius:15px;box-shadow:0 2px 10px #0000000b;font-size:15px;font-weight:700;color:#315443}.cat span{display:block;font-size:28px;margin-bottom:7px}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px #0000000b}.pic{height:170px;background:#e9f4ec;display:flex;align-items:center;justify-content:center;font-size:60px}.info{padding:13px}.info h3{font-size:16px;margin:0 0 6px}.price{font-weight:800;color:#2e9b50}.add{width:100%;margin-top:10px;border:0;background:#39a85b;color:#fff;padding:10px;border-radius:8px;font-weight:700}
+footer{background:#173326;color:#dce9e0;padding:28px 18px;text-align:center;margin-top:30px}
+#cartBox{position:fixed;right:15px;bottom:15px;background:#fff;width:310px;max-width:calc(100% - 30px);padding:18px;border-radius:18px;box-shadow:0 8px 35px #0003;display:none;z-index:20}.close{float:right;border:0;background:none;font-size:20px}.checkout{width:100%;border:0;background:#39a85b;color:#fff;padding:12px;border-radius:9px;font-weight:700}
+@media(max-width:750px){.cats{grid-template-columns:repeat(2,1fr)}.products{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:28px}.nav{flex-wrap:wrap}.search{order:3;flex-basis:100%}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+<div><div class="logo">KAVYA</div><div class="tag">Online Marketplace</div></div>
+<div class="search"><input id="search" placeholder="Search products..." oninput="render()"><button onclick="render()">Search</button></div>
+<button class="cart" onclick="toggleCart()">🛒 Cart (<span id="count">0</span>)</button>
+</div></header>
+
+<section class="hero"><div class="wrap">
+<h1>Shop everything you love at KAVYA</h1>
+<p>Electronics, clothing, food and ornaments — all in one simple online marketplace.</p>
+<button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+</div></section>
+
+<div class="wrap">
+<h2>Categories</h2>
+<div class="cats">
+<button class="cat" onclick="filterCat('Electronics')"><span>📱</span>Electronics</button>
+<button class="cat" onclick="filterCat('Cloth')"><span>👕</span>Cloth</button>
+<button class="cat" onclick="filterCat('Food')"><span>🍲</span>Food</button>
+<button class="cat" onclick="filterCat('Ornaments')"><span>💍</span>Ornaments</button>
+</div>
+
+<h2 id="products">Featured Products</h2>
+<div class="products" id="grid"></div>
+</div>
+
+<div id="cartBox"><button class="close" onclick="toggleCart()">×</button><h3>Your Cart</h3><div id="cartItems"></div><hr><b>Total: ৳<span id="total">0</span></b><br><br><button class="checkout" onclick="alert('Checkout system will be connected next.')">Proceed to Checkout</button></div>
+
+<footer>KAVYA © 2026 — Online Product Selling Website<br><small>Electronics • Cloth • Food • Ornaments</small></footer>
+
+<script>
+const products=[
+{name:'Wireless Earbuds',cat:'Electronics',price:1290,icon:'🎧'},
+{name:'Smart Watch',cat:'Electronics',price:2490,icon:'⌚'},
+{name:'Premium T-Shirt',cat:'Cloth',price:650,icon:'👕'},
+{name:'Ladies Saree',cat:'Cloth',price:1850,icon:'🥻'},
+{name:'Homemade Snacks',cat:'Food',price:450,icon:'🍪'},
+{name:'Premium Honey',cat:'Food',price:700,icon:'🍯'},
+{name:'Fashion Necklace',cat:'Ornaments',price:990,icon:'📿'},
+{name:'Elegant Ring',cat:'Ornaments',price:1250,icon:'💍'}
+];
+let active='All',cart=[];
+function render(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const list=products.filter(p=>(active==='All'||p.cat===active)&&p.name.toLowerCase().includes(q));
+ document.getElementById('grid').innerHTML=list.map((p,i)=>`<div class="card"><div class="pic">${p.icon}</div><div class="info"><h3>${p.name}</h3><small>${p.cat}</small><div class="price">৳${p.price}</div><button class="add" onclick="add(${products.indexOf(p)})">Add to Cart</button></div></div>`).join('');
+}
+function filterCat(c){active=c;render();document.getElementById('products').scrollIntoView({behavior:'smooth'})}
+function add(i){cart.push(products[i]);document.getElementById('count').textContent=cart.length;updateCart()}
+function updateCart(){document.getElementById('cartItems').innerHTML=cart.length?cart.map(p=>`<div>${p.name} — ৳${p.price}</div>`).join(''):'Your cart is empty';document.getElementById('total').textContent=cart.reduce((s,p)=>s+p.price,0)}
+function toggleCart(){let b=document.getElementById('cartBox');b.style.display=b.style.display==='block'?'none':'block';updateCart()}
+render();
+</script>
+</body>
+</html>
